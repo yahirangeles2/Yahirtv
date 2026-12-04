@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.YahirTV" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#080A0F</item>
+    </style>
+</resources>
