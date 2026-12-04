@@ -1,0 +1,6 @@
+name = "yahirtv-api"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p/w780"
