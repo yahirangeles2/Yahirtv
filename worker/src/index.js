@@ -4,9 +4,10 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders() });
     if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
 
-    if (url.pathname === "/v1/playback" || url.pathname.startsWith("/v1/playback/")) {
-      return playbackResponse(url, env);
-    }
+    if (url.pathname === "/v1/live/channels") return liveChannelsResponse();
+    if (url.pathname.startsWith("/v1/live/")) return livePlaybackResponse(url);
+    if (url.pathname === "/v1/playback" || url.pathname.startsWith("/v1/playback/")) return playbackResponse(url, env);
+
     if (url.pathname !== "/v1/catalog") return json({ error: "Not found" }, 404);
     if (!env.TMDB_API_KEY) return json({ error: "TMDB API is not configured" }, 503);
 
@@ -44,31 +45,54 @@ export default {
   }
 };
 
+const LIVE_CHANNELS = [
+  { id: "dw-es", name: "DW Español", category: "Noticias", source: "Deutsche Welle", host: "dwamdstream104.akamaized.net", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8" },
+  { id: "rtve-24h", name: "RTVE 24 Horas", category: "Noticias", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8" },
+  { id: "rtve-la2", name: "RTVE La 2", category: "Cultura", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/la2/la2_main_dvr.m3u8" },
+  { id: "canal-once-mx", name: "Canal Once México", category: "General", source: "Canal Once / IPN", host: "vivo.canaloncelive.tv", url: "https://vivo.canaloncelive.tv/securepkgr3/oncemexico/playlist.m3u8" },
+  { id: "cgtn-es", name: "CGTN Español", category: "Noticias", source: "CGTN", host: "espanol-liveali.cgtn.com", url: "https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8" },
+  { id: "rtve-24h-cat", name: "RTVE 24 Horas Catalunya", category: "Noticias", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/cat/24h_cat_main_dvr.m3u8" },
+  { id: "rtve-teledeporte", name: "Teledeporte RTVE", category: "Deportes", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8" }
+];
+
+function liveChannelsResponse() {
+  const channels = LIVE_CHANNELS.map(({ id, name, category, source }) => ({ id, name, category, source }));
+  return json({ channels }, 200, { "Cache-Control": "public, max-age=300" });
+}
+
+function livePlaybackResponse(url) {
+  const match = url.pathname.match(/^\/v1\/live\/([a-z0-9-]+)$/);
+  if (!match) return json({ error: "Invalid live channel" }, 400);
+  const channel = LIVE_CHANNELS.find((item) => item.id === match[1]);
+  if (!channel) return json({ error: "Channel not found" }, 404);
+  let stream;
+  try { stream = new URL(channel.url); } catch { return json({ error: "Invalid channel URL" }, 503); }
+  if (stream.protocol !== "https:" || stream.hostname !== channel.host || !stream.pathname.toLowerCase().endsWith(".m3u8")) {
+    return json({ error: "Channel URL failed allowlist validation" }, 403);
+  }
+  return json({ id: channel.id, type: "hls", url: stream.toString() }, 200, {
+    "Cache-Control": "no-store, private",
+    "Referrer-Policy": "no-referrer"
+  });
+}
+
 async function playbackResponse(url, env) {
   const match = url.pathname.match(/^\/v1\/playback\/(movie|tv)\/(\d+)$/);
   if (!match) return json({ error: "Invalid playback request" }, 400);
   if (!env.MEDIA_CATALOG_JSON || !env.MEDIA_ALLOWED_HOSTS) return json({ error: "Licensed playback is not configured" }, 503);
-
   let catalog;
   let allowedHosts;
   try {
     catalog = JSON.parse(env.MEDIA_CATALOG_JSON);
     allowedHosts = new Set(env.MEDIA_ALLOWED_HOSTS.split(",").map((host) => host.trim().toLowerCase()).filter(Boolean));
-  } catch {
-    return json({ error: "Playback configuration is invalid" }, 503);
-  }
+  } catch { return json({ error: "Playback configuration is invalid" }, 503); }
   const mediaType = match[1];
   const mediaId = Number(match[2]);
   const entry = catalog[`${mediaType}:${mediaId}`];
-  if (!entry || entry.authorized !== true || entry.type !== "hls" || typeof entry.url !== "string") {
-    return json({ error: "No authorized stream for this title" }, 404);
-  }
-
+  if (!entry || entry.authorized !== true || entry.type !== "hls" || typeof entry.url !== "string") return json({ error: "No authorized stream for this title" }, 404);
   let streamUrl;
   try { streamUrl = new URL(entry.url); } catch { return json({ error: "Invalid stream URL" }, 503); }
-  if (streamUrl.protocol !== "https:" || !allowedHosts.has(streamUrl.hostname.toLowerCase()) || !streamUrl.pathname.toLowerCase().endsWith(".m3u8")) {
-    return json({ error: "Stream URL is not allowed" }, 403);
-  }
+  if (streamUrl.protocol !== "https:" || !allowedHosts.has(streamUrl.hostname.toLowerCase()) || !streamUrl.pathname.toLowerCase().endsWith(".m3u8")) return json({ error: "Stream URL is not allowed" }, 403);
   return json({ mediaType, id: mediaId, type: "hls", url: streamUrl.toString() }, 200, {
     "Cache-Control": "no-store, private",
     "Referrer-Policy": "no-referrer"
@@ -84,17 +108,5 @@ function sectionEndpoint(section) {
   }
 }
 
-function corsHeaders() {
-  return {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type"
-  };
-}
-
-function json(value, status = 200, extraHeaders = {}) {
-  return new Response(JSON.stringify(value), {
-    status,
-    headers: { "Content-Type": "application/json", ...corsHeaders(), ...extraHeaders }
-  });
-}
+function corsHeaders() { return { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }; }
+function json(value, status = 200, extraHeaders = {}) { return new Response(JSON.stringify(value), { status, headers: { "Content-Type": "application/json", ...corsHeaders(), ...extraHeaders } }); }
