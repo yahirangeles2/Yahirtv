@@ -1,28 +1,9 @@
 # YahirTV
 
-Aplicación Android TV para reproducir canales gratuitos y legales en México.
+Aplicación Android TV con catálogo de metadatos servido por un Cloudflare Worker. La clave TMDB se mantiene como secreto del Worker y nunca forma parte de la aplicación.
 
-## Requisitos
+## Catálogo Android TV
 
-- Android Studio Ladybug o posterior
-- JDK 17
-- Android 12 / API 31 como objetivo
-- Device o emulador Android TV
+La pantalla utiliza `BuildConfig.YAHIRTV_API_BASE` para conectar con el Worker. El catálogo carga películas populares, mejor valoradas, tendencias semanales y series populares. Las imágenes y metadatos se muestran desde TMDB; esto no habilita derechos de reproducción.
 
-## Construir
-
-```bash
-./gradlew assembleDebug
-```
-
-La APK quedará en `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Arquitectura inicial
-
-- Kotlin
-- Jetpack Compose for TV
-- Media3 ExoPlayer para HLS/DASH
-- Navigation Compose
-- API de TMDB preparada, sin incluir la clave en el APK
-
-> No agregues enlaces IPTV sin confirmación escrita de autorización, territorio y vigencia.
+Para cambiar el endpoint, actualiza `YAHIRTV_API_BASE` en `app/build.gradle.kts`.
