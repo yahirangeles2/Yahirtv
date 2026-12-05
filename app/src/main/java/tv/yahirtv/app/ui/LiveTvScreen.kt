@@ -49,18 +49,13 @@ fun LiveTvScreen(onBack: () -> Unit) {
     BackHandler(onBack = { if (selected != null) selected = null else onBack() })
 
     LaunchedEffect(Unit) {
-        try {
-            channels = withContext(Dispatchers.IO) { fetchLiveChannels() }
-        } catch (_: Exception) {
-            error = "No se pudo cargar la guía de TV en vivo. Inténtalo de nuevo."
-        } finally { loading = false }
+        try { channels = withContext(Dispatchers.IO) { fetchLiveChannels() } }
+        catch (_: Exception) { error = "No se pudo cargar la guía de TV en vivo. Inténtalo de nuevo." }
+        finally { loading = false }
     }
 
     val current = selected
-    if (current != null) {
-        HlsPlayerScreen(streamUrl = current.second, onBack = { selected = null })
-        return
-    }
+    if (current != null) { HlsPlayerScreen(streamUrl = current.second, onBack = { selected = null }); return }
 
     MaterialTheme {
         Column(Modifier.fillMaxSize().background(Color(0xFF08090D)).padding(horizontal = 32.dp, vertical = 24.dp)) {
@@ -75,11 +70,7 @@ fun LiveTvScreen(onBack: () -> Unit) {
                 channels.isEmpty() -> Text("No hay canales disponibles.", color = Color(0xFFB8BBC7))
                 else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(channels, key = { it.id }) { channel ->
-                        Card(
-                            onClick = { openingId = channel.id; error = null },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF171922))
-                        ) {
+                        Card(onClick = { openingId = channel.id; error = null }, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFF171922))) {
                             Column(Modifier.fillMaxWidth().padding(18.dp)) {
                                 Text(channel.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                                 Text("${channel.category} · ${channel.source}", color = Color(0xFFB8BBC7), fontSize = 13.sp)
@@ -96,16 +87,13 @@ fun LiveTvScreen(onBack: () -> Unit) {
         try {
             val streamUrl = withContext(Dispatchers.IO) { fetchLiveStream(id) }
             selected = channels.first { it.id == id } to streamUrl
-        } catch (_: Exception) {
-            error = "No se pudo abrir el canal. Puede estar temporalmente fuera de servicio."
-        } finally { openingId = null }
+        } catch (_: Exception) { error = "No se pudo abrir el canal. Puede estar temporalmente fuera de servicio." }
+        finally { openingId = null }
     }
 }
 
 private fun fetchLiveChannels(): List<LiveChannel> {
-    val connection = (URL("${BuildConfig.YAHIRTV_API_BASE}v1/live/channels").openConnection() as HttpURLConnection).apply {
-        requestMethod = "GET"; connectTimeout = 10_000; readTimeout = 15_000
-    }
+    val connection = (URL("${BuildConfig.YAHIRTV_API_BASE}v1/live/channels").openConnection() as HttpURLConnection).apply { requestMethod = "GET"; connectTimeout = 10_000; readTimeout = 15_000 }
     try {
         if (connection.responseCode !in 200..299) error("Live channel catalog unavailable")
         val array = JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).getJSONArray("channels")
@@ -118,9 +106,7 @@ private fun fetchLiveChannels(): List<LiveChannel> {
 
 private fun fetchLiveStream(id: String): String {
     require(id.matches(Regex("[a-z0-9-]+"))) { "Invalid channel id" }
-    val connection = (URL("${BuildConfig.YAHIRTV_API_BASE}v1/live/$id").openConnection() as HttpURLConnection).apply {
-        requestMethod = "GET"; connectTimeout = 10_000; readTimeout = 15_000
-    }
+    val connection = (URL("${BuildConfig.YAHIRTV_API_BASE}v1/live/$id").openConnection() as HttpURLConnection).apply { requestMethod = "GET"; connectTimeout = 10_000; readTimeout = 15_000 }
     try {
         if (connection.responseCode !in 200..299) error("Live stream unavailable")
         val payload = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })

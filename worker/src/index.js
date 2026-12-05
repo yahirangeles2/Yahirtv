@@ -45,14 +45,21 @@ export default {
   }
 };
 
+// Direct broadcaster/CDN origins supplied and verified by the app owner.
+// Canal 22 is deliberately excluded because its official origin remains unconfirmed.
 const LIVE_CHANNELS = [
   { id: "dw-es", name: "DW Español", category: "Noticias", source: "Deutsche Welle", host: "dwamdstream104.akamaized.net", url: "https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/master.m3u8" },
   { id: "rtve-24h", name: "RTVE 24 Horas", category: "Noticias", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8" },
+  { id: "rtve-la1", name: "RTVE La 1", category: "General", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/la1/la1_main_dvr.m3u8" },
   { id: "rtve-la2", name: "RTVE La 2", category: "Cultura", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/la2/la2_main_dvr.m3u8" },
+  { id: "rtve-teledeporte", name: "RTVE Teledeporte", category: "Deportes", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8" },
+  { id: "rtve-clan", name: "RTVE Clan", category: "Niños", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/clan/clan_main.m3u8" },
+  { id: "rtve-la1-cat", name: "RTVE La 1 Catalunya", category: "General", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/cat/la1_cat_main.m3u8" },
   { id: "canal-once-mx", name: "Canal Once México", category: "General", source: "Canal Once / IPN", host: "vivo.canaloncelive.tv", url: "https://vivo.canaloncelive.tv/securepkgr3/oncemexico/playlist.m3u8" },
-  { id: "cgtn-es", name: "CGTN Español", category: "Noticias", source: "CGTN", host: "espanol-liveali.cgtn.com", url: "https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8" },
-  { id: "rtve-24h-cat", name: "RTVE 24 Horas Catalunya", category: "Noticias", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/cat/24h_cat_main_dvr.m3u8" },
-  { id: "rtve-teledeporte", name: "Teledeporte RTVE", category: "Deportes", source: "RTVE", host: "rtvelivestream.rtve.es", url: "https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8" }
+  { id: "nasa-tv", name: "NASA TV", category: "Ciencia", source: "NASA", host: "ntv1.akamaized.net", url: "https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8" },
+  { id: "nasa-tv-media", name: "NASA TV Media", category: "Ciencia", source: "NASA", host: "ntv2.akamaized.net", url: "https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8" },
+  { id: "al-jazeera-ar", name: "Al Jazeera Arabic", category: "Noticias", source: "Al Jazeera", host: "live-hls-web-aja.getaj.net", url: "https://live-hls-web-aja.getaj.net/AJA/index.m3u8" },
+  { id: "cgtn-es", name: "CGTN Spanish", category: "Noticias", source: "CGTN", host: "espanol-liveali.cgtn.com", url: "https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8" }
 ];
 
 function liveChannelsResponse() {

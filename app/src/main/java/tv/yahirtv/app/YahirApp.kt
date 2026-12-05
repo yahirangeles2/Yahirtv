@@ -26,10 +26,7 @@ fun YahirApp() {
     } else {
         Box(Modifier.fillMaxSize()) {
             YahirHome()
-            Button(
-                onClick = { showLiveTv = true },
-                modifier = Modifier.align(Alignment.TopEnd).padding(18.dp)
-            ) { Text("TV en vivo") }
+            Button(onClick = { showLiveTv = true }, modifier = Modifier.align(Alignment.TopEnd).padding(18.dp)) { Text("TV en vivo") }
         }
     }
 }

@@ -1,22 +1,36 @@
 # YahirTV Live TV
 
-This update adds a live-channel section backed by Cloudflare Worker endpoints.
+The Worker exposes twelve direct-broadcaster HLS channels.
 
 ## Included channels
 
 - DW Español
 - RTVE 24 Horas
+- RTVE La 1
 - RTVE La 2
+- RTVE Teledeporte
+- RTVE Clan
+- RTVE La 1 Catalunya
 - Canal Once México
-- CGTN Español
-- RTVE 24 Horas Catalunya
-- Teledeporte RTVE
+- NASA TV
+- NASA TV Media
+- Al Jazeera Arabic
+- CGTN Spanish
 
-Canal 22 and France 24 Español are excluded until their official embedding authorization and regional availability are confirmed. The supplied FAST and third-party-hosted URLs are not included without direct broadcaster authorization. Public reachability does not establish redistribution rights.
+## Excluded
+
+Canal 22 is excluded pending verification of an official broadcaster domain. France 24 is excluded pending TV/device validation.
 
 ## Endpoints
 
-- `/v1/live/channels`
-- `/v1/live/{channel-id}`
+- `GET /v1/live/channels`
+- `GET /v1/live/{channel-id}`
 
-Deploy with `wrangler deploy`. Stream availability may change and should be checked regularly.
+Deploy after review:
+
+```bash
+cd worker
+wrangler deploy
+```
+
+This allowlist does not establish redistribution rights. Availability and geographic restrictions must be confirmed by the broadcaster or publisher for the target market.
