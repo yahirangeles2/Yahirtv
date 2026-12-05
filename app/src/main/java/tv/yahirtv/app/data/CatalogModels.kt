@@ -18,5 +18,15 @@ data class CatalogItem(
     @SerialName("posterUrl") val posterUrl: String? = null,
     @SerialName("backdropUrl") val backdropUrl: String? = null,
     val rating: Double,
-    @SerialName("releaseDate") val releaseDate: String
+    @SerialName("releaseDate") val releaseDate: String,
+    val mediaType: String = "movie",
+    val playbackUrl: String? = null,
+    val playbackType: String? = null
+)
+
+@Serializable
+data class DetailResponse(
+    val item: CatalogItem,
+    val playbackUrl: String? = null,
+    val playbackType: String? = null
 )
